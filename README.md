@@ -1,6 +1,6 @@
 # Regression Target Tool — v0.1 POC
 
-An offline, explainable regression impact selector for [Crypto Ticker](https://github.com/leonard01/crypto_ticker). It analyses a Git patch, maps changed files to impacted tests, ranks them by risk and user-supplied recent failures, and recommends commands for targeted regression.
+An offline, explainable regression impact selector. It analyses a Git patch, maps changed files to impacted tests, ranks them by risk and user-supplied recent failures, and recommends commands for targeted regression.
 
 ## Quick demo
 
