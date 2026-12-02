@@ -1,0 +1,13 @@
+{
+  "name": "regression-impact-selector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Explainable risk-based regression selection POC for Crypto Ticker",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regression Impact Selector</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#162b40;font:14px/1.5 system-ui,sans-serif}header{background:#142d43;color:white;padding:24px max(22px,calc((100vw - 1356px)/2));}h1{font-size:30px;margin:5px 0}header p{color:#c9d6e2;margin:0}small{color:#9dd4dc;text-transform:uppercase;letter-spacing:2px}main{max-width:1400px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(280px,0.85fr) minmax(0,1.65fr);gap:16px}.panel{padding:18px;background:white;border:1px solid #d7e0e9;border-radius:10px;margin-bottom:16px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 7px}.muted{color:#617089;font-size:12px}label{display:block;font-size:12px;font-weight:650;margin:12px 0 6px}select,textarea,input:not([type=file]){width:100%;border:1px solid #c7d3df;padding:9px;border-radius:6px;background:#fff;color:inherit}textarea{height:230px;resize:vertical;font:12px/1.5 Consolas,monospace}button{cursor:pointer;background:#fff;border:1px solid #c7d3df;padding:9px 12px;border-radius:6px;color:#234b65;font-weight:650}.primary{background:#23677b;color:white;border-color:#23677b;width:100%;margin-top:12px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.metric{padding:16px;background:white;border:1px solid #d7e0e9;border-radius:10px}.metric b{display:block;font-size:29px}.metric span{font-size:12px;color:#617089}.mode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pill{font-size:11px;font-weight:650;border:1px solid #d7e0e9;border-radius:20px;padding:4px 8px;white-space:nowrap}.critical{color:#a82e43;border-color:#e6bac1;background:#fff5f6}.fallback{color:#9c5814;border-color:#f1cf9e;background:#fff7e9}.good{color:#195f4c;background:#ebf6f1;border-color:#bbdfd1}.bar{height:7px;background:#e7edf3;border-radius:5px;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#31839a}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th{font-size:11px;text-transform:uppercase;color:#617089;background:#f5f7fa;white-space:nowrap}th,td{padding:10px 8px;border-bottom:1px solid #e4e9ef;vertical-align:top}td:first-child{font-weight:700;white-space:nowrap}td p{margin:4px 0;color:#607087;font-size:11px}details{margin:8px 0}summary{cursor:pointer;color:#245a76;font-weight:650}pre{padding:10px;background:#eef2f6;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 Consolas,monospace}ul{padding-left:20px}li{margin:6px 0}footer{max-width:1400px;margin:auto;padding:0 22px 22px;color:#617089;font-size:12px}#warnings:not(:empty){border-left:3px solid #d49040;padding-left:12px;margin-bottom:12px}.path{font:12px Consolas,monospace;overflow-wrap:anywhere}@media(max-width:880px){main{grid-template-columns:1fr}.metrics{gap:6px}.metric{padding:10px}.metric b{font-size:24px}}
+</style></head><body><header><small>QA Engineering · Proof of concept</small><h1>Regression Impact Selector</h1><p>Analyse code changes. Prioritise relevant tests. Explain every decision.</p></header><main><section><div class="panel"><h2>1 · Code changes</h2><p class="muted">Target: Crypto Ticker (13 mapped automated tests). Examples are illustrative Git patches.</p><label for="sample">Demo scenario</label><select id="sample"><option value="watchlist">Watchlist persistence change</option><option value="market">Market validation change</option><option value="renderer">UI polling change</option><option value="infra">Dependency change</option><option value="unknown">New, unmapped component</option><option value="docs">Documentation only</option><option value="custom">Custom diff</option></select><label for="diff">Git diff</label><textarea id="diff" spellcheck="false"></textarea><label for="file">Or upload a .diff / .patch file</label><input id="file" type="file" accept=".diff,.patch,.txt"><label for="history">Recent failed test IDs (optional)</label><input id="history" placeholder="e.g. M04, E05"><p class="muted">User-supplied signals, not historical CI data.</p><button class="primary" id="analyse">Analyse changes</button><p class="muted" id="input-status" role="status"></p></div><div class="panel"><h2>Selection policy</h2><p class="muted">Reviewed file-to-test mappings, direct and dependency impact, business risk and recent failures. Unknown or shared infrastructure changes trigger full regression.</p><details><summary>Score breakdown</summary><p class="muted">Highest evidence: direct 50, history 40, dependency 30, fallback 15. Critical +20; high +10. Recent failure +15. Scores are ranking weights, not probabilities.</p></details><details><summary>How to obtain a real diff</summary><pre>git diff HEAD~1 HEAD --no-ext-diff
+git diff origin/main...HEAD --no-ext-diff</pre></details></div></section><section aria-label="Analysis results"><div class="metrics" id="metrics"></div><div class="panel"><div class="mode"><h2>2 · Recommendation</h2><span id="mode" class="pill"></span></div><div id="warnings"></div><div id="summary"></div><div class="bar"><div id="bar"></div></div><p class="muted" id="baseline"></p><h3>Impacted components</h3><div id="impacts" class="tablewrap"></div></div><div class="panel"><div class="mode"><h2>3 · Ranked regression targets</h2><button id="export">Export analysis (JSON)</button></div><div id="targets" class="tablewrap"></div><details><summary id="excluded-title">Deferred tests</summary><div id="deferred"></div></details><div id="manual"></div></div><div class="panel"><h2>4 · Execute in the target repository</h2><p class="muted">Commands are recommendations. Validate test discovery before using in CI.</p><div id="commands"></div><details><summary>Conservative file-level alternative</summary><div id="file-commands"></div></details></div></section></main><footer>POC only · File-level dependency mappings are not proof of coverage. Full regression remains the pre-release gate.</footer><script>/* Risk-based regression selector — deterministic, explainable proof of concept. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.RegressionSelector=api;})(typeof globalThis!=='undefined'?globalThis:this,function factory(){
+'use strict';
+const tests = [
+ ['M01','requests only the supported USDT pairs and returns numeric quotes','unit','test/market.test.js','critical'],
+ ['M02','rejects rate limits, simulated outages and network errors','unit','test/market.test.js','high'],
+ ['M03','rejects a non-JSON body even when the server returns HTTP 200','unit','test/market.test.js','high'],
+ ['M04','rejects missing, duplicate or malformed quotes before replacing the snapshot','unit','test/market.test.js','critical'],
+ ['M05','aborts a slow request using the real five-second timeout','unit','test/market.test.js','high'],
+ ['W01','rejects invalid selections without overwriting a saved watchlist','unit','test/watchlist.test.js','high'],
+ ['E01','watchlist edits, including an empty selection, survive a restart','e2e','test/ticker.spec.js','high'],
+ ['E02','opens with the default pairs when the saved watchlist is corrupt','e2e','test/ticker.spec.js','high'],
+ ['E03','shows a watchlist save error and clears it after the next successful edit','e2e','test/ticker.spec.js','high'],
+ ['E04','keeps the same prices and timestamp during an outage and recovers','e2e','test/ticker.spec.js','critical'],
+ ['E05','starts offline without showing fabricated prices and recovers','e2e','test/ticker.spec.js','critical'],
+ ['E06','formats positive, negative, zero and fractional quotes','e2e','test/ticker.spec.js','critical'],
+ ['E07','refreshes automatically and retries after an outage without a manual refresh','e2e','test/ticker.spec.js','high']
+].map(([id,name,level,file,risk])=>({id,name,level,file,risk}));
+const all=tests.map(t=>t.id), market=tests.filter(t=>t.file==='test/market.test.js').map(t=>t.id), e2e=tests.filter(t=>t.level==='e2e').map(t=>t.id);
+const rules={
+ 'market.js':{area:'Market data',direct:market,indirect:['W01','E04','E05','E06','E07'],reason:'Price fetch, quote validation and shared supported-coin list; downstream price display and recovery.'},
+ 'watchlist.js':{area:'Persistence',direct:['W01','E01','E02','E03'],indirect:['E04'],reason:'Watchlist persistence, corrupt-file recovery and default selection; outage scenario provides a downstream startup smoke check.'},
+ 'renderer.js':{area:'UI and polling',direct:e2e,indirect:[],reason:'UI state, formatting, polling, persistence and recovery are exercised by the Electron suite.'},
+ 'index.js':{area:'Electron orchestration',direct:e2e,indirect:[],reason:'Main process, application lifecycle and IPC connect the renderer to the services.'},
+ 'preload.js':{area:'IPC bridge',direct:e2e,indirect:[],reason:'All UI journeys rely on the preload IPC bridge.'},
+ 'index.html':{area:'UI markup',direct:e2e,indirect:[],reason:'Controls, accessible roles and selectors underpin the browser tests.'},
+ 'ticker.css':{area:'Presentation',direct:e2e,indirect:[],reason:'Layout and visibility can affect UI interactions.',manual:'Manually check visual layout, zoom, DPI, clipping and keyboard focus; no screenshot baseline exists.'},
+ 'test/market.test.js':{area:'Market test changes',direct:market,indirect:[],reason:'Re-run the modified test file.'},
+ 'test/watchlist.test.js':{area:'Watchlist test changes',direct:['W01'],indirect:[],reason:'Re-run the modified test file.'},
+ 'test/ticker.spec.js':{area:'E2E test changes',direct:e2e,indirect:[],reason:'Re-run the modified test file.'},
+ 'src/index.ts':{area:'Legacy CLI',full:true,reason:'The original TypeScript CLI has no mapped automated coverage.',manual:'Run and inspect the legacy CLI manually; add automated coverage.'},
+ 'package.json':{area:'Dependencies / scripts',full:true,reason:'Dependency or script changes can affect all tests.'},
+ 'package-lock.json':{area:'Dependencies',full:true,reason:'Resolved dependency changes can affect all tests.'},
+ 'playwright.config.js':{area:'Test infrastructure',full:true,reason:'Configuration changes may alter test discovery, execution and reporting.'},
+ 'tsconfig.json':{area:'TypeScript configuration',full:true,reason:'Shared compiler configuration changed.'},
+ '.gitignore':{area:'Repository configuration',full:true,reason:'Ignored paths may affect builds, test data and artifacts.'},
+ 'README.md':{area:'Documentation',direct:[],indirect:[],reason:'Documentation-only change; no functional test mapped.',manual:'Review instructions and run relevant commands if they changed.'},
+ 'docs/test-strategy.md':{area:'Documentation',direct:[],indirect:[],reason:'Strategy documentation only.',manual:'Review the documented release criteria against actual CI.'}
+};
+function pathFromHeader(s){
+  let p=s.trim(); if(p==='/dev/null')return null;
+  if(p.startsWith('"')){try{p=JSON.parse(p);}catch{return null;}}
+  return p.replace(/^[ab]\//,'');
+}
+function parseDiff(input){
+ const files=new Map(); let malformed=false, current=null, sawHeader=false;
+ function add(p){if(!p)return;if(!files.has(p))files.set(p,{path:p,added:0,removed:0,hunks:[]});return files.get(p);}
+ for(const line of String(input||'').split(/\r?\n/)){
+  if(line.startsWith('diff --git ')){
+   sawHeader=true; current=null;
+   const m=line.match(/^diff --git ("(?:[^"\\]|\\.)*"|a\/\S+) ("(?:[^"\\]|\\.)*"|b\/\S+)$/);
+   if(!m){malformed=true;continue;}
+   const a=pathFromHeader(m[1]),b=pathFromHeader(m[2]);if(!a||!b){malformed=true;continue;}add(a);current=add(b);continue;
+  }
+  if(line.startsWith('rename from ')||line.startsWith('rename to ')||line.startsWith('copy from ')||line.startsWith('copy to ')){
+   const raw=line.slice(line.indexOf(' ',line.indexOf(' ')+1)+1).trim(); let p=raw;
+   if(raw.startsWith('"')){try{p=JSON.parse(raw);}catch{malformed=true;continue;}} add(p);continue;
+  }
+  if(line.startsWith('@@')){if(current)current.hunks.push(line);else malformed=true;continue;}
+  if(current&&current.hunks.length){if(line.startsWith('+')&&!line.startsWith('+++'))current.added++;if(line.startsWith('-')&&!line.startsWith('---'))current.removed++;}
+ }
+ if(!sawHeader||files.size===0)malformed=true;
+ return {files:[...files.values()],malformed};
+}
+function select(input,{recentFailures=[]}={}){
+ const parsed=parseDiff(input);const selected=new Map();const impacts=[],manual=new Set(),fallback=[];
+ function include(id,kind,reason){const t=tests.find(x=>x.id===id);if(!t)return;let s=selected.get(id);if(!s){s={...t,score:0,evidence:[]};selected.set(id,s);} const key=kind+': '+reason;if(!s.evidence.includes(key))s.evidence.push(key);const scores={Direct:50,Dependency:30,History:40,Fallback:15};s.score=Math.max(s.score,scores[kind]||0);}
+ if(parsed.malformed)fallback.push('Diff input is empty, incomplete or not a recognised Git diff.');
+ for(const f of parsed.files){
+  let r=Object.hasOwn(rules,f.path)?rules[f.path]:null;if(!r&&f.path.startsWith('.github/workflows/'))r={area:'CI workflow',full:true,reason:'CI changes can affect execution and reporting.'};
+  if(!r){fallback.push('Unmapped file: '+f.path);impacts.push({...f,area:'Unmapped',reason:'No reviewed dependency mapping; do not assume zero impact.'});manual.add('Review coverage and map '+f.path+' before narrowing regression.');continue;}
+  impacts.push({...f,area:r.area,reason:r.reason});if(r.manual)manual.add(r.manual);if(r.full)fallback.push(f.path+': '+r.reason);
+  for(const id of r.direct||[])include(id,'Direct',f.path+' — '+r.reason);
+  for(const id of r.indirect||[])include(id,'Dependency',f.path+' — '+r.reason);
+ }
+ const invalidHistory=[];for(const id of new Set(recentFailures)){if(!all.includes(id)){invalidHistory.push(id);continue;}include(id,'History','User-supplied recent failure '+id+'; investigate or re-run.');}
+ if(fallback.length)for(const id of all)include(id,'Fallback','Full mapped suite: '+fallback.join(' '));
+ const priority={critical:20,high:10};const ranked=[...selected.values()].map(t=>({...t,score:t.score+priority[t.risk]+(t.evidence.some(e=>e.startsWith('History:'))?15:0)})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+ const skipped=tests.filter(t=>!selected.has(t.id));const files=[...new Set(ranked.map(t=>t.file))];
+ const commands=[],fileCommands=[];
+ const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ if(fallback.length||ranked.length===tests.length){commands.push('npm test');fileCommands.push('npm test');}else{
+  const u=files.filter(p=>p.endsWith('.test.js'));
+  const unit=ranked.filter(t=>t.level==='unit');
+  const browser=ranked.filter(t=>t.level==='e2e');
+  if(u.length){commands.push('node --test --test-name-pattern "^(?:'+unit.map(t=>escapeRegex(t.name)).join('|')+')$" '+u.join(' '));fileCommands.push('node --test '+u.join(' '));}
+  if(browser.length){commands.push('npx playwright test test/ticker.spec.js --grep "(?:'+browser.map(t=>escapeRegex(t.name)).join('|')+')$"');fileCommands.push('npx playwright test test/ticker.spec.js');}
+ }
+ const executed= fallback.length||ranked.length===tests.length ? tests.length:tests.filter(t=>files.includes(t.file)).length;
+ return {mode:fallback.length?'Full regression':ranked.length?'Targeted recommendation':'Documentation review',impacts,ranked,skipped,commands,fileCommands,executed,total:tests.length,fallback,manual:[...manual],invalidHistory};
+}
+return {tests,rules,parseDiff,select};
+});
+</script><script>globalThis.Examples={
+  "market": "diff --git a/market.js b/market.js\n--- a/market.js\n+++ b/market.js\n@@ -1 +1 @@\n-if (!(price > 0)) throw new Error('Invalid quote');\n+if (!(price > 0) || bySymbol.has(ticker.symbol)) throw new Error('Invalid quote');",
+  "watchlist": "diff --git a/watchlist.js b/watchlist.js\n--- a/watchlist.js\n+++ b/watchlist.js\n@@ -1 +1 @@\n-fs.writeFileSync(file, JSON.stringify(selected));\n+fs.writeFileSync(temporary, JSON.stringify(selected)); fs.renameSync(temporary, file);",
+  "renderer": "diff --git a/renderer.js b/renderer.js\n--- a/renderer.js\n+++ b/renderer.js\n@@ -1 +1 @@\n-delay = 5000;\n+delay = 15000;",
+  "infra": "diff --git a/package.json b/package.json\n--- a/package.json\n+++ b/package.json\n@@ -1 +1 @@\n-\"electron\": \"^37.2.3\"\n+\"electron\": \"^38.0.0\"",
+  "unknown": "diff --git a/new-payment-service.js b/new-payment-service.js\nnew file mode 100644\n--- /dev/null\n+++ b/new-payment-service.js\n@@ -0,0 +1 @@\n+export const payment = () => {};",
+  "docs": "diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-# Crypto Ticker\n+# Crypto Ticker — documentation update"
+};
+</script><script>(function ui(){
+'use strict';const $=id=>document.getElementById(id);const E=RegressionSelector;let result;
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};const clear=id=>{$(id).replaceChildren();return $(id)};
+function table(parent,headers,rows){const t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(x=>tr.append(el('th',x)));head.append(tr);t.append(head);const body=el('tbody');rows.forEach(row=>{const tr=el('tr');row.forEach(x=>{const td=el('td');if(x instanceof Node)td.append(x);else td.textContent=x;tr.append(td)});body.append(tr)});t.append(body);parent.append(t)}
+function list(parent,values){const u=el('ul');values.forEach(x=>u.append(el('li',x)));parent.append(u)}
+function commands(parent,values){if(!values.length){parent.append(el('p','No automated command recommended for this change.','muted'));return;}values.forEach(v=>parent.append(el('pre',v)));}
+function render(){result=E.select($('diff').value,{recentFailures:$('history').value.toUpperCase().split(/[\s,;]+/).filter(Boolean)});const r=result;const m=clear('metrics');[[r.ranked.length+' / '+r.total,'Recommended tests'],[r.skipped.length,'Deferred tests'],[r.impacts.length,'Changed paths']].forEach(([n,l])=>{const a=el('div',undefined,'metric');a.append(el('b',n),el('span',l));m.append(a)});$('mode').textContent=r.mode;$('mode').className='pill '+(r.fallback.length?'fallback':'good');const w=clear('warnings');if(r.fallback.length){w.append(el('strong','Safety fallback'));list(w,r.fallback)}if(r.invalidHistory.length)w.append(el('p','Unknown recent failure IDs: '+r.invalidHistory.join(', '),'muted'));$('summary').textContent=r.ranked.length===0?'No functional tests mapped. Review the documentation change.':r.ranked.length===r.total?'Run the complete mapped regression suite.':`Recommend ${r.ranked.length} tests now; defer ${r.skipped.length} to the full regression gate after human review.`;$('bar').style.width=(100*r.ranked.length/r.total)+'%';$('baseline').textContent=`Baseline: ${r.total} mapped tests. This is a test-count comparison, not measured time saved.`;const i=clear('impacts');if(!r.impacts.length)i.append(el('p','No recognised Git paths.','muted'));else table(i,['File','Area','Changed lines / reason'],r.impacts.map(x=>{const d=el('div');d.append(el('strong',`+${x.added} / −${x.removed}`),el('p',x.reason));return [el('span',x.path,'path'),x.area,d]}));const target=clear('targets');if(!r.ranked.length)target.append(el('p','No automated tests selected.','muted'));else table(target,['ID','Test and evidence','Risk','Rank'],r.ranked.map(x=>{const d=el('div');d.append(el('strong',x.name),el('p',x.level.toUpperCase()+' · '+x.file));const detail=el('details');detail.append(el('summary','Why selected ('+x.evidence.length+')'));list(detail,x.evidence);d.append(detail);return[x.id,d,el('span',x.risk,'pill '+(x.risk==='critical'?'critical':'')),String(x.score)]}));$('excluded-title').textContent=`Deferred tests (${r.skipped.length})`;const def=clear('deferred');if(r.skipped.length)list(def,r.skipped.map(t=>t.id+' — '+t.name));else def.append(el('p','None.','muted'));const man=clear('manual');if(r.manual.length){man.append(el('h3','Manual review / coverage gaps'));list(man,r.manual)}commands(clear('commands'),r.commands);const f=clear('file-commands');f.append(el('p',`${r.executed} mapped cases in the selected files. This may be wider than the ranked shortlist.`,'muted'));commands(f,r.fileCommands);$('input-status').textContent='Analysis complete. Review the results before approving execution.';}
+$('sample').addEventListener('change',()=>{if($('sample').value!=='custom'){$('diff').value=Examples[$('sample').value];render()}});$('diff').addEventListener('input',()=>{$('sample').value='custom';$('input-status').textContent='Diff edited. Analyse changes to update the recommendation.'});$('history').addEventListener('input',()=>{$('input-status').textContent='History edited. Analyse changes to update the recommendation.'});$('file').addEventListener('change',async()=>{const file=$('file').files[0];if(!file)return;if(file.size>5*1024*1024){$('input-status').textContent='File exceeds the 5 MB demo limit.';return;}try{$('diff').value=await file.text();$('sample').value='custom';render()}catch{$('input-status').textContent='Unable to read patch.'}});$('analyse').addEventListener('click',render);$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({target:'Crypto Ticker',policy:'reviewed static mapping POC',...result},null,2)],{type:'application/json'});const a=el('a');a.href=URL.createObjectURL(blob);a.download='regression-analysis.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});$('diff').value=Examples.watchlist;render();
+})();</script></body></html>

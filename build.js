@@ -1,0 +1,1 @@
+const fs=require('node:fs');const path=require('node:path');const root=__dirname;let html=fs.readFileSync(path.join(root,'src/ui.html'),'utf8');for(const [marker,filename] of [['/* ENGINE */','engine.js'],['/* EXAMPLES */','examples.js']])html=html.replace(marker,()=>fs.readFileSync(path.join(root,'src',filename),'utf8'));fs.writeFileSync(path.join(root,'index.html'),html);

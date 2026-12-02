@@ -1,0 +1,16 @@
+const test=require('node:test');const assert=require('node:assert/strict');const {select,parseDiff,tests}=require('../src/engine');
+const diff=p=>'diff --git a/'+p+' b/'+p+'\n--- a/'+p+'\n+++ b/'+p+'\n@@ -1 +1 @@\n-old\n+new';
+test('inventory matches 13 real ticker test cases',()=>assert.equal(tests.length,13));
+test('market includes financial data validation, timeout, and transitive coin validation',()=>{const r=select(diff('market.js'));for(const id of ['M01','M04','M05','W01','E04','E05','E06','E07'])assert.ok(r.ranked.some(t=>t.id===id),id);assert.equal(r.mode,'Targeted recommendation');assert.equal(r.ranked.length,10);});
+test('watchlist selects direct coverage and downstream smoke, with reasons',()=>{const r=select(diff('watchlist.js'));assert.deepEqual(new Set(r.ranked.map(t=>t.id)),new Set(['W01','E01','E02','E03','E04']));assert.ok(r.ranked.every(t=>t.evidence.length));assert.equal(r.executed,8);});
+test('UI changes cover all seven E2E tests',()=>assert.equal(select(diff('renderer.js')).ranked.length,7));
+test('unmapped file triggers full suite',()=>{const r=select(diff('new.js'));assert.equal(r.ranked.length,13);assert.deepEqual(r.commands,['npm test']);assert.ok(r.fallback[0].includes('Unmapped'));});
+test('dependency and CI changes trigger full suite',()=>{for(const p of ['package.json','package-lock.json','.github/workflows/qa.yml'])assert.equal(select(diff(p)).ranked.length,13);});
+test('docs-only change calls for review but no mapped test',()=>{const r=select(diff('README.md'));assert.equal(r.ranked.length,0);assert.equal(r.manual.length,1);});
+test('combined changes union selected tests, no duplicates',()=>{const r=select(diff('market.js')+'\n'+diff('watchlist.js'));assert.equal(r.ranked.length,13);assert.deepEqual(r.commands,['npm test']);});
+test('rename includes old and new paths and fails safe when destination unmapped',()=>{const r=select('diff --git a/market.js b/prices.js\nsimilarity index 100%\nrename from market.js\nrename to prices.js');assert.equal(r.ranked.length,13);assert.deepEqual(r.impacts.map(f=>f.path),['market.js','prices.js']);});
+test('malformed or empty input fails safe',()=>{for(const input of ['', 'market.js','diff --git a/with spaces b/with spaces'])assert.equal(select(input).ranked.length,13);});
+test('changed test file re-runs its entire file',()=>assert.equal(select(diff('test/market.test.js')).ranked.length,5));
+test('recent failures are explicitly added and unknown IDs reported',()=>{const r=select(diff('watchlist.js'),{recentFailures:['M04','M04','X99']});assert.ok(r.ranked.find(t=>t.id==='M04').evidence[0].startsWith('History'));assert.deepEqual(r.invalidHistory,['X99']);});
+test('hunks and changed-line counts are extracted',()=>{const {files}=parseDiff(diff('market.js'));assert.equal(files[0].added,1);assert.equal(files[0].removed,1);assert.equal(files[0].hunks.length,1);});
+test('legacy CLI and styles surface coverage gaps',()=>{assert.equal(select(diff('src/index.ts')).ranked.length,13);assert.ok(select(diff('ticker.css')).manual[0].includes('visual'));});
