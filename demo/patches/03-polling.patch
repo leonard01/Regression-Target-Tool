@@ -1,0 +1,12 @@
+diff --git a/renderer.js b/renderer.js
+--- a/renderer.js
++++ b/renderer.js
+@@ -60,7 +60,7 @@ async function refresh() {
+   refreshButton.disabled = true;
+   outage.disabled = true;
+   clearTimeout(timer);
+-  let delay = 5_000;
++  let delay = 6_000;
+ 
+   try {
+     snapshot = await api.fetchPrices(outage.checked);

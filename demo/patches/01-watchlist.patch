@@ -1,0 +1,12 @@
+diff --git a/watchlist.js b/watchlist.js
+--- a/watchlist.js
++++ b/watchlist.js
+@@ -27,7 +27,7 @@ function watchlistStore(directory, demoMode) {
+     write(selected) {
+       if (!validWatchlist(selected)) throw new Error("Invalid watchlist");
+       fs.mkdirSync(directory, { recursive: true });
+-      fs.writeFileSync(temporary, JSON.stringify(selected));
++      fs.writeFileSync(temporary, JSON.stringify(selected), { mode: 0o600 });
+       fs.renameSync(temporary, file);
+     },
+   };

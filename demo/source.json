@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/leonard01/crypto_ticker",
+  "commit": "5986ba2e6908e03c821a77cb7e3b54ade0be9fde",
+  "scope": "Pinned source snapshot. No dependencies, credentials or generated reports. Node.js 22+ and npm install required only for optional Electron execution.",
+  "files": [
+    ".gitignore",
+    "README.md",
+    "docs/test-strategy.md",
+    "index.html",
+    "index.js",
+    "market.js",
+    "package.json",
+    "playwright.config.js",
+    "preload.js",
+    "renderer.js",
+    "src/index.ts",
+    "test/market.test.js",
+    "test/ticker.spec.js",
+    "test/watchlist.test.js",
+    "ticker.css",
+    "tsconfig.json",
+    "watchlist.js"
+  ]
+}

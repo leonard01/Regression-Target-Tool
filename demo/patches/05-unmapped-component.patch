@@ -1,0 +1,7 @@
+diff --git a/new-payment-service.js b/new-payment-service.js
+new file mode 100644
+--- /dev/null
++++ b/new-payment-service.js
+@@ -0,0 +1,2 @@
++// Deliberately unmapped demo component; not production functionality.
++module.exports = { payment: () => null };

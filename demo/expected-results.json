@@ -1,0 +1,17 @@
+{
+  "expected": {
+    "watchlist": 5,
+    "market": 10,
+    "renderer": 7,
+    "infra": 13,
+    "unknown": 13,
+    "docs": 0,
+    "combined": 13
+  },
+  "simulatedHistory": {
+    "watchlist": [
+      "M04"
+    ],
+    "recommended": 6
+  }
+}

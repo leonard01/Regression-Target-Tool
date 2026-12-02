@@ -1,0 +1,12 @@
+diff --git a/market.js b/market.js
+--- a/market.js
++++ b/market.js
+@@ -12,7 +12,7 @@ async function fetchPrices(request = fetch) {
+ 
+   const bySymbol = new Map();
+   for (const ticker of tickers) {
+-    if (!symbols.includes(ticker?.symbol)) continue;
++    if (!symbols.includes(ticker?.symbol)) throw new Error("Unexpected market symbol");
+ 
+     const price = readDecimal(ticker.lastPrice);
+     const change = readDecimal(ticker.priceChangePercent);
