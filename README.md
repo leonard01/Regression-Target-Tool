@@ -22,10 +22,11 @@ As automation suites grow, running every test after every code change becomes in
 
 Open [index.html](index.html) locally in Chrome or Edge. No server, API key or installation is required.
 
-1. Choose a sample change or paste/upload a Git patch.
-2. Optionally provide recent failed test IDs.
-3. Analyse the changes and review the ranked recommendations and supporting evidence.
-4. Review coverage gaps and the proposed execution scope before running the tests in the target project.
+1. Click **Load demo project** or choose a bundled scenario; inspect a genuine Git-generated example patch or paste/upload your own.
+2. Expand the test inventory and dependency mapping to inspect the reviewed configuration.
+3. Optionally provide recent failed test IDs or apply the explicitly simulated M04 history.
+4. Analyse the changes and review the ranked recommendations and supporting evidence.
+5. Review coverage gaps and the proposed execution scope before running the tests in the target project.
 
 To obtain a patch from a Git repository:
 
@@ -35,6 +36,10 @@ git diff origin/main...HEAD --no-ext-diff
 ```
 
 The second example requires a suitable local `origin/main` reference. The tool recommends commands; it does not execute them.
+
+Export the recommendation as JSON or a standalone HTML report. Download a patch for external review.
+
+**Bundled reference project:** [demo/README.md](demo/README.md) explains the pinned Crypto Ticker snapshot, seven real Git-generated illustrative patches, expected selections and optional test execution. No additional clone is needed. Running the actual Electron app/tests needs dependencies installed; the selector itself remains completely offline.
 
 ## Scope of the current prototype
 

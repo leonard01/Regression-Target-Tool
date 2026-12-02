@@ -1,0 +1,9 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# Crypto Ticker
++# Crypto Ticker — demonstration documentation
+ 
+ A small, always-on-top Electron widget for tracking Binance spot prices in USDT. Choose BTC, ETH, SOL, XRP, ADA or DOGE and see the latest price and rolling 24-hour change. The widget remembers your watchlist when you close it. Drag the title bar to move the window.
+ 

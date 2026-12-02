@@ -1,0 +1,24 @@
+diff --git a/market.js b/market.js
+--- a/market.js
++++ b/market.js
+@@ -12,7 +12,7 @@ async function fetchPrices(request = fetch) {
+ 
+   const bySymbol = new Map();
+   for (const ticker of tickers) {
+-    if (!symbols.includes(ticker?.symbol)) continue;
++    if (!symbols.includes(ticker?.symbol)) throw new Error("Unexpected market symbol");
+ 
+     const price = readDecimal(ticker.lastPrice);
+     const change = readDecimal(ticker.priceChangePercent);
+diff --git a/watchlist.js b/watchlist.js
+--- a/watchlist.js
++++ b/watchlist.js
+@@ -27,7 +27,7 @@ function watchlistStore(directory, demoMode) {
+     write(selected) {
+       if (!validWatchlist(selected)) throw new Error("Invalid watchlist");
+       fs.mkdirSync(directory, { recursive: true });
+-      fs.writeFileSync(temporary, JSON.stringify(selected));
++      fs.writeFileSync(temporary, JSON.stringify(selected), { mode: 0o600 });
+       fs.renameSync(temporary, file);
+     },
+   };
