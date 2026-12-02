@@ -1,0 +1,19 @@
+# Node.js
+node_modules/
+dist/
+test-results/
+.env
+*.log
+
+# TypeScript
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+playwright-report/
+reports/

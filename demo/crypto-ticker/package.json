@@ -1,0 +1,40 @@
+{
+  "name": "ticker-app",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "dev": "nodemon --watch src --exec ts-node src/index.ts",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test test/market.test.js test/watchlist.test.js",
+    "test:e2e": "playwright test",
+    "test:unit:report": "node -e \"require('node:fs').mkdirSync('reports', {recursive:true})\" && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/unit.xml test/market.test.js test/watchlist.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leonard01/crypto_ticker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/leonard01/crypto_ticker/issues"
+  },
+  "homepage": "https://github.com/leonard01/crypto_ticker#readme",
+  "dependencies": {
+    "@types/node": "^24.1.0",
+    "axios": "^1.10.0",
+    "chalk": "^5.4.1",
+    "cli-table3": "^0.6.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/chalk": "^0.4.31",
+    "@types/cli-table": "^0.3.4",
+    "electron": "^37.2.3",
+    "nodemon": "^3.1.10"
+  }
+}
