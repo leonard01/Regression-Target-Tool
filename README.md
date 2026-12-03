@@ -20,7 +20,15 @@ As automation suites grow, running every test after every code change becomes in
 
 ## How to use the POC
 
-Open [index.html](index.html) locally in Chrome or Edge. No server, API key or installation is required.
+### Launch the dashboard (Windows PowerShell)
+
+From the repository root, run:
+
+```powershell
+Start-Process .\index.html
+```
+
+Alternatively, double-click `index.html` in File Explorer or open it locally in Chrome or Edge. No server, `npm install` or API key is required to launch the selector.
 
 1. Click **Load demo project** or choose a bundled scenario; inspect a genuine Git-generated example patch or paste/upload your own.
 2. Expand the test inventory and dependency mapping to inspect the reviewed configuration.
