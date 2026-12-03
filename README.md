@@ -1,82 +1,113 @@
 # Regression Target Tool
 
-**Change-aware, risk-based regression test selection.**
+**Understand the impact of a code change. Run the right tests. Identify missing coverage.**
 
-A proof of concept for a project-agnostic QA workflow that analyses code changes and recommends the most relevant regression tests. The goal is to shorten feedback loops without compromising release confidence.
+Regression Target Tool is a proof of concept for project-agnostic, risk-based regression testing. The objective is to help QA teams and developers make informed decisions about what to test following a code change, providing faster feedback without compromising release confidence.
 
-## The problem
+## Product vision — general regression scan (planned)
 
-As automation suites grow, running every test after every code change becomes increasingly expensive. Selecting tests manually is time-consuming and can miss indirect dependencies. This project explores a repeatable, explainable approach to regression targeting that keeps QA engineers in control.
+Rather than selecting a predefined scenario, the intended workflow is:
 
-## What it does
+1. **Select a Git repository** and the base and target revisions (commits or branches).
+2. **Scan the changes** to identify added, modified, deleted and renamed files.
+3. **Identify potentially impacted functionality**, including directly changed features and dependent functionality that may also be affected.
+4. **Recommend existing tests** based on impact, business criticality, known dependencies and recent failures.
+5. **Highlight potential testing gaps** where impacted functionality has no known mapped coverage.
+6. **Review and export the regression recommendation**, including reasons for selecting or deferring tests and any remaining risks.
 
-- Analyses pasted or uploaded Git diffs and identifies changed components.
-- Uses direct impact and dependency mappings to identify relevant automated tests.
-- Prioritises recommendations by business risk and recent failures.
-- Explains why each test was selected and which tests are deferred.
-- Highlights manual review requirements and gaps in known coverage.
-- Generates suggested execution commands and exports an analysis report.
-- Defaults to full regression when a change is unmapped or affects shared infrastructure.
+### What the scan should show
 
-## How to use the POC
+| Result | What it tells the QA engineer |
+| --- | --- |
+| Changed files | What changed between the selected Git revisions. |
+| Potentially impacted functionality | Which business features may be affected, directly or indirectly, and why. |
+| Recommended tests | Which existing automated or manual tests should be considered, with priority and selection reasons. |
+| Potential coverage gaps | Where new or improved tests may be needed. |
+| Release risk | Uncertain impact, critical functionality and circumstances that justify broader regression. |
 
-### Launch the dashboard (Windows PowerShell)
+For example, a change to a payment validation component might affect payment submission, error handling and balance updates. The tool should recommend relevant existing tests, highlight any functionality without known coverage and explain why each recommendation was made.
 
-From the repository root, run:
+### Project configuration and discovery (planned)
+
+The tool should be configurable for different repositories, languages and testing frameworks. An initial project setup would discover source files and tests, then allow QA engineers to define or approve:
+
+- Business functionality and its relationships to source code.
+- Test-to-functionality mappings and known dependencies.
+- Business criticality and mandatory regression tests.
+
+These mappings would be saved and reused across scans. Automated dependency analysis, code coverage data and optional AI-assisted suggestions could help establish and improve them over time.
+
+The intention is to automate the straightforward parts of analysis while preserving human oversight for uncertain relationships and release decisions.
+
+## Current POC — available now
+
+The current implementation demonstrates the core regression selection approach using pasted or uploaded Git diffs, a predefined test inventory and reviewed file-to-test mappings.
+
+It identifies changed files, recommends direct and dependent tests, ranks them by business risk and manually supplied recent failures, explains its decisions, highlights known review requirements and exports JSON or HTML reports. Unmapped changes and shared infrastructure changes trigger a full mapped regression recommendation.
+
+The included [reference application](https://github.com/leonard01/crypto_ticker) and its 13 mapped tests are demonstration data, not a restriction on the intended product.
+
+**Not yet implemented:** automatic repository and revision selection, general-purpose project configuration and discovery, automatic dependency discovery, coverage-informed gap detection, live CI history and automated test execution. The current mappings and execution commands are specific to the bundled reference integration.
+
+## Try the demo
+
+From the repository root in Windows PowerShell:
 
 ```powershell
 Start-Process .\index.html
 ```
 
-Alternatively, double-click `index.html` in File Explorer or open it locally in Chrome or Edge. No server, `npm install` or API key is required to launch the selector.
+Alternatively, open `index.html` locally in Chrome or Edge. No server, npm installation or API key is required to launch the selector.
 
-1. Click **Load demo project** or choose a bundled scenario; inspect a genuine Git-generated example patch or paste/upload your own.
-2. Expand the test inventory and dependency mapping to inspect the reviewed configuration.
-3. Optionally provide recent failed test IDs or apply the explicitly simulated M04 history.
-4. Analyse the changes and review the ranked recommendations and supporting evidence.
-5. Review coverage gaps and the proposed execution scope before running the tests in the target project.
+1. Click **Load demo project**.
+2. Select a bundled Git change under **Demo scenario**, or paste/upload a Git patch.
+3. Click **Analyse changes**.
+4. Review the changed files, recommended tests, selection reasons and manual review requirements.
+5. Optionally apply the simulated failure M04 to demonstrate prioritisation using recent failures.
+6. Export an HTML or JSON recommendation report.
 
-To obtain a patch from a Git repository:
+Try a watchlist change for targeted selection, then an unmapped component to demonstrate the full regression fallback.
+
+See [demo instructions](demo/README.md) for the pinned reference project, saved Git patches, expected results and optional test execution.
+
+To obtain a Git patch manually from a repository:
 
 ```sh
 git diff HEAD~1 HEAD --no-ext-diff
 git diff origin/main...HEAD --no-ext-diff
 ```
 
-The second example requires a suitable local `origin/main` reference. The tool recommends commands; it does not execute them.
+The second command compares the merge base with HEAD and requires a suitable local origin/main reference. The selector recommends test commands; it does not execute them.
 
-Export the recommendation as JSON or a standalone HTML report. Download a patch for external review.
+## Safety and confidence
 
-**Bundled reference project:** [demo/README.md](demo/README.md) explains the pinned Crypto Ticker snapshot, seven real Git-generated illustrative patches, expected selections and optional test execution. No additional clone is needed. Running the actual Electron app/tests needs dependencies installed; the selector itself remains completely offline.
+Targeted regression is intended to accelerate developer feedback, not replace appropriate full regression gates.
 
-## Scope of the current prototype
+- Where impact cannot be established confidently, recommend broader testing.
+- Preserve business-critical coverage even when code changes appear unrelated (planned configurable mandatory tests).
+- Treat missing mappings as potential coverage gaps, not proof that functionality is untested.
+- Compare targeted and full regression results to measure missed failures and actual execution savings before relying on selection in production (planned).
 
-The selection methodology is intended to apply to any software project or test framework. The current implementation ships with **one reference integration**: a manually mapped inventory of 13 automated tests from a small [sample application](https://github.com/leonard01/crypto_ticker). It demonstrates changes to data validation, persistence, UI behaviour, dependencies and documentation.
+Risk scores are heuristic prioritisation weights, not probabilities. Fewer selected tests do not establish equivalent defect detection or measured time savings.
 
-The current mappings and command generation are specific to this reference integration. Arbitrary repositories are not automatically understood; adapting the prototype to another application requires replacing its test inventory, impact rules and execution command logic. Unknown changes trigger the full mapped regression suite rather than being silently excluded.
+## Development roadmap
+
+| Phase | Focus |
+| --- | --- |
+| Current POC | Explainable selection from Git patches using reviewed mappings. |
+| Next | General repository scan, base/target revision selection, persistent project profiles, impacted functionality and potential coverage gaps. |
+| Later | Automated source and dependency discovery, coverage-informed test mapping, optional AI-assisted suggestions. |
+| Integration | Pull requests, CI history, framework-independent test execution adapters and validation against full regression. |
 
 ## Quality assurance
 
-Node.js 22+ is needed only to run the selector's own tests or rebuild the UI.
+Node.js 22+ is needed only to run the selector's own tests or rebuild its standalone UI.
 
 ```sh
 npm test
 npm run build
 ```
 
-The automated tests exercise selection logic, dependency impact, risk ranking, diff parsing and safety fallbacks. GitHub Actions runs the tests and verifies the standalone build.
+GitHub Actions runs the automated selector tests and verifies the standalone build.
 
-## Roadmap
-
-- Configurable project profiles and test inventories.
-- Framework-independent test execution adapters.
-- Automated dependency discovery and function-level impact analysis.
-- CI and pull-request integration, including real test execution history.
-- Coverage-informed selection and feedback from missed regressions.
-- Shadow-mode comparison against full regression to measure effectiveness and actual execution savings.
-
-## Principles and limitations
-
-Recommendations are heuristic, not proof of coverage. Risk scores are prioritisation weights rather than probabilities. A reduced test count does not demonstrate measured time savings or equivalent defect detection. Human review and appropriate full-suite release gates remain essential.
-
-This is an early, offline POC for exploring smarter regression prioritisation, not a production-ready regression selection platform.
+This is an early proof of concept, not a production-ready regression selection platform.
